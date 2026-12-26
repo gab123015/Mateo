@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Mateo Fast Food | Pedidos</title>
+<style>
+:root{--bg:#f5f6f8;--ink:#171923;--muted:#687080;--brand:#f59e0b;--brand2:#ea580c;--card:#fff;--line:#e7e9ee;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#111827,#292524);color:white;padding:25px 16px 22px;text-align:center}
+.logo{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#fbbf24;font-weight:800}
+h1{font-size:29px;margin:7px 0 4px;line-height:1.1}.sub{margin:0;color:#e5e7eb;font-size:14px}
+.delivery-pill{display:inline-block;margin-top:13px;background:#ffffff18;border:1px solid #ffffff30;border-radius:30px;padding:7px 12px;font-size:13px}
+main{max-width:900px;margin:auto;padding:16px 13px 40px}
+.section-title{font-size:19px;margin:8px 2px 12px}
+.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cat{border:1px solid var(--line);background:white;border-radius:12px;padding:13px 10px;text-align:left;font-weight:750;color:#343946;font-size:14px;cursor:pointer;min-height:48px}
+.cat.active{background:#fff7e6;border:2px solid var(--brand);padding:12px 9px;color:#9a4d00}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 10px;gap:10px}
+.menu-head h2{font-size:20px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;min-height:116px}
+.product-name{font-weight:750;font-size:14px;line-height:1.3}.price{font-weight:850;color:#a34d00;margin:8px 0 10px}
+.add{border:0;background:var(--ink);color:white;border-radius:9px;padding:9px 10px;font-weight:750;font-size:13px;cursor:pointer}
+.add:active,.cat:active{transform:scale(.98)}
+.cart{margin-top:22px;background:white;border:1px solid var(--line);border-radius:15px;padding:15px}
+.cart-top{display:flex;align-items:center;justify-content:space-between}.cart h2{font-size:20px;margin:0}
+.count{background:#fff2d5;color:#8a4500;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800}
+.empty{color:var(--muted);font-size:14px;padding:13px 0}
+.cart-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.item-title{font-weight:700}.item-price{color:var(--muted);font-size:12px;margin-top:3px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:#f8fafc;border-radius:8px;width:29px;height:29px;font-size:18px;cursor:pointer}
+.totals{margin-top:13px}.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}.grand{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:18px;font-weight:900}
+.form{margin-top:17px;display:grid;gap:10px}.form h3{margin:2px 0;font-size:17px}
+input,textarea{width:100%;border:1px solid #d8dce4;border-radius:10px;padding:12px;font:inherit;font-size:14px;background:white}
+textarea{min-height:75px;resize:vertical}
+.send{width:100%;border:0;background:#16834a;color:white;padding:14px;border-radius:11px;font-size:16px;font-weight:850;cursor:pointer;margin-top:3px}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin:10px 1px 0}
+footer{text-align:center;color:#8a909c;font-size:12px;padding:22px 10px}
+@media(min-width:650px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(3,1fr)}main{padding-left:20px;padding-right:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Sabor que se disfruta</div>
+  <h1>Mateo Fast Food</h1>
+  <p class="sub">Arma tu pedido fácil y rápido</p>
+  <div class="delivery-pill">🛵 Delivery fijo: RD$35 por pedido</div>
+</header>
+<main>
+  <h2 class="section-title">Explora nuestro menú</h2>
+  <div class="categories" id="categories"></div>
+  <div class="menu-head"><h2 id="categoryTitle">Hot Dogs</h2><span class="hint">Toca “Agregar” para pedir</span></div>
+  <div class="products" id="products"></div>
+  <section class="cart" id="cart">
+    <div class="cart-top"><h2>Tu pedido</h2><span class="count" id="count">0 artículos</span></div>
+    <div id="cartItems" class="empty">Todavía no has agregado productos.</div>
+    <div class="totals">
+      <div class="total-line"><span>Subtotal</span><strong id="subtotal">RD$0</strong></div>
+      <div class="total-line"><span>Delivery</span><strong id="delivery">RD$0</strong></div>
+      <div class="total-line grand"><span>Total</span><strong id="total">RD$0</strong></div>
+    </div>
+    <div class="form">
+      <h3>Datos para entregar</h3>
+      <input id="customer" placeholder="Tu nombre" autocomplete="name">
+      <input id="phone" placeholder="Tu número de teléfono" inputmode="tel" autocomplete="tel">
+      <input id="address" placeholder="Dirección de entrega" autocomplete="street-address">
+      <textarea id="notes" placeholder="Nota adicional (opcional)"></textarea>
+      <button class="send" id="send" disabled>Enviar pedido por WhatsApp</button>
+    </div>
+    <p class="note">Al tocar el botón se abrirá WhatsApp con el resumen de tu pedido. Revisa los datos y pulsa enviar para confirmar. El pago se coordina directamente con el negocio.</p>
+  </section>
+</main>
+<footer>Mateo Fast Food · Gracias por preferirnos</footer>
+<script>
+const menu = {
+"Hot Dogs":[["A la plancha",100],["Con pierna",150],["Con pollo",150]],
+"Hamburguesas":[["Clásica",125],["Con queso (Cheeseburger)",150]],
+"Sándwiches":[["Cubano de pierna",225],["Cubano de pollo",225],["Cubano especial",260],["Club sándwich pequeño",380],["Club sándwich",310]],
+"Sándwiches cuadrados":[["Solo queso",115],["Jamón y queso",140],["Pierna",150],["Pollo",150],["Jamón y queso con pierna",175],["Jamón y queso con pollo",175]],
+"Tacos":[["De pierna",125],["De pollo",125],["Mixtos",125]],
+"Quesadillas":[["Solo queso",195],["Jamón y queso",200],["De pierna",240],["De pollo",245],["Mixta",250]],
+"Burritos":[["De pierna",245],["De pollo",250],["Mixto",260]],
+"Chimichangas":[["De pierna",315],["De pollo",315],["Mixta",325]],
+"Salchipapas":[["Opción 1",195],["Opción 2",285],["Opción 3",375]],
+"Salchipátano":[["Opción 1",195],["Opción 2",285],["Opción 3",375]],
+"Yaroas":[["Papa con pollo · opción 1",235],["Papa con pollo · opción 2",295],["Papa con pollo · opción 3",400],["Papa con pierna · opción 1",230],["Papa con pierna · opción 2",295],["Papa con pierna · opción 3",485],["Plátano con pollo · opción 1",240],["Plátano con pollo · opción 2",300],["Plátano con pollo · opción 3",500],["Plátano con pierna · opción 1",240],["Plátano con pierna · opción 2",300],["Plátano con pierna · opción 3",500]],
+"Servicio de papas":[["Pequeño",120],["Mediano",190],["Grande",230]],
+"Adicionales":[["Papas adicionales",65]]
+};
+let selected = "Hot Dogs";
+let cart = {};
+const money = n => "RD$" + n.toLocaleString("es-DO");
+const categories = document.getElementById("categories");
+const products = document.getElementById("products");
+function renderCategories(){
+ categories.innerHTML="";
+ Object.keys(menu).forEach(name=>{
+  const b=document.createElement("button"); b.className="cat"+(name===selected?" active":""); b.textContent=name;
+  b.onclick=()=>{selected=name;renderCategories();renderProducts();document.getElementById("categoryTitle").textContent=name;};
+  categories.appendChild(b);
+ });
+}
+function renderProducts(){
+ products.innerHTML="";
+ menu[selected].forEach(([name,price])=>{
+  const card=document.createElement("article");card.className="product";
+  const info=document.createElement("div");info.innerHTML=`<div class="product-name"></div><div class="price">${money(price)}</div>`;
+  info.querySelector(".product-name").textContent=name;
+  const add=document.createElement("button");add.className="add";add.textContent="＋ Agregar";
+  add.onclick=()=>{const key=selected+"||"+name+"||"+price;cart[key]=(cart[key]||0)+1;renderCart();};
+  card.append(info,add);products.appendChild(card);
+ });
+}
+function renderCart(){
+ const entries=Object.entries(cart).filter(([,q])=>q>0),wrap=document.getElementById("cartItems");
+ const quantity=entries.reduce((s,[,q])=>s+q,0),subtotal=entries.reduce((s,[k,q])=>s+Number(k.split("||")[2])*q,0),delivery=subtotal>0?35:0;
+ document.getElementById("count").textContent=quantity+" artículo"+(quantity===1?"":"s");
+ document.getElementById("subtotal").textContent=money(subtotal);
+ document.getElementById("delivery").textContent=money(delivery);
+ document.getElementById("total").textContent=money(subtotal+delivery);
+ document.getElementById("send").disabled=quantity===0;
+ if(!entries.length){wrap.className="empty";wrap.textContent="Todavía no has agregado productos.";return;}
+ wrap.className="";
+ wrap.innerHTML="";
+ entries.forEach(([key,q])=>{
+  const [cat,name,price]=key.split("||");const row=document.createElement("div");row.className="cart-row";
+  const left=document.createElement("div");left.innerHTML=`<div class="item-title"></div><div class="item-price"></div>`;left.querySelector(".item-title").textContent=name;left.querySelector(".item-price").textContent=cat+" · "+money(Number(price))+" c/u";
+  const qty=document.createElement("div");qty.className="qty";
+  const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Quitar uno");
+  minus.onclick=()=>{cart[key]--;if(cart[key]<=0)delete cart[key];renderCart();};
+  const number=document.createElement("strong");number.textContent=q;
+  const plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","Agregar uno");plus.onclick=()=>{cart[key]++;renderCart();};
+  qty.append(minus,number,plus);row.append(left,qty);wrap.appendChild(row);
+ });
+}
+document.getElementById("send").onclick=()=>{
+ const entries=Object.entries(cart).filter(([,q])=>q>0);
+ if(!entries.length)return;
+ const customer=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();
+ if(!customer||!phone||!address){alert("Completa tu nombre, teléfono y dirección para continuar.");return;}
+ const subtotal=entries.reduce((s,[k,q])=>s+Number(k.split("||")[2])*q,0);
+ const lines=entries.map(([k,q])=>{const [cat,name,price]=k.split("||");return `• ${q} x ${name} (${cat}) - ${money(Number(price)*q)}`;});
+ const msg=["¡Hola! Quiero realizar este pedido en Mateo Fast Food:","",...lines,"",`Subtotal: ${money(subtotal)}`,`Delivery: ${money(35)}`,`TOTAL: ${money(subtotal+35)}`,"",`Nombre: ${customer}`,`Teléfono: ${phone}`,`Dirección: ${address}`,`Nota: ${document.getElementById("notes").value.trim()||"Ninguna"}`].join("\n");
+ window.open("https://wa.me/18292872950?text="+encodeURIComponent(msg),"_blank");
+};
+renderCategories();renderProducts();renderCart();
+</script>
+</body>
+</html>
